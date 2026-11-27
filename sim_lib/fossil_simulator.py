@@ -44,6 +44,7 @@ class FossilSimulator():
                  fixed_q=[],
                  q_loguniform=False,
                  alpha_loguniform=False,
+                 fossil_age_ranges=[], # list with bins for fossil to simulate stratigraphic uncertainty
                  age_effect=None, # list with alpha and beta of the beta distribution
                  age_effect_mass_extinction=None, # list with alpha and beta of the beta distribution
                  cat_trait_effect=None, # dict of lists for each categorical trait e.g. for first trait with three states {'1': [0.5, 1.0, 2.0]}. For two traits {'1': [0.5, 1.0, 2.0], '2': [1.0, 1.0, 3.0]}
@@ -59,6 +60,7 @@ class FossilSimulator():
         self.fixed_q = fixed_q
         self.q_loguniform = q_loguniform
         self.alpha_loguniform = alpha_loguniform
+        self.fossil_age_ranges = fossil_age_ranges
         self.age_effect = age_effect
         self.age_effect_mass_extinction = age_effect_mass_extinction
         self.cat_trait_effect = cat_trait_effect
@@ -388,6 +390,38 @@ class FossilSimulator():
             self.paleoenv_multipliers = self.trans_to_mean_1_and_min_max(multipliers, m, M)
 
 
+    def make_fossil_ranges(self, fossil_occ, taxon_names):
+        """
+        Assign fossil occurrence to age boundaries and create input file for PyRate
+        """
+        if len(self.fossil_age_ranges) == 0:
+            return None
+
+        else:
+            df_list = []
+            age_bins = np.sort(np.unique(np.array(self.fossil_age_ranges)))
+            if not np.any(age_bins == 0.0):
+                age_bins = np.concatenate((np.zeros(1), age_bins), axis=None)
+            age_boundaries = np.c_[age_bins[:-1], age_bins[1:]]
+            for i in range(len(fossil_occ)):
+                occs = fossil_occ[i]
+                s = "extinct"
+                if np.any(occs == 0.0):
+                    s = "extant"
+                occs = occs[occs > 0]
+                b = np.digitize(occs, age_bins) - 1
+                n = len(occs)
+                df = pd.DataFrame({
+                    "Taxon_name": [taxon_names[i]] * n,
+                    "Status": [s] * n,
+                    "MinAge": age_boundaries[b, 0],
+                    "MaxAge": age_boundaries[b, 1],
+                })
+                df_list.append(df)
+            fossil_ranges = pd.concat(df_list, ignore_index=True)
+        return fossil_ranges
+
+
     def run_simulation(self, res_bd):
         sp_x = res_bd['ts_te']
         self.n_taxa = sp_x.shape[0]
@@ -402,8 +436,10 @@ class FossilSimulator():
         shift_time_q_write = shift_time_q_write[1:-1]
         qtt_taxa = pd.DataFrame(qtt_taxa, columns=shift_time_q[1:].tolist(), index=taxon_names)
         qmtt_taxa = pd.DataFrame(qmtt_taxa, columns=shift_time_q[1:].tolist(), index=taxon_names)
+        fossil_ranges = self.make_fossil_ranges(fossil_occ, taxon_names)
 
         d = {'fossil_occurrences': fossil_occ,
+             'fossil_ranges': fossil_ranges,
              'taxon_names': taxon_names,
              'taxa_sampled': taxa_sampled,
              'q': q,

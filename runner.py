@@ -37,6 +37,7 @@ p.add_argument("-q_loguniform", help="draw q from loguniform range", action='sto
 p.add_argument("-alpha_loguniform", help="draw random alpha from loguniform range", action='store_true', default=False)
 p.add_argument("-q_fixed", type=float, help="fixed sampling rate from past to present.", default=[], metavar=[], nargs="+")
 p.add_argument("-q_shift", type=float, help="shift times for sampling rate from past to present. If used with q_fixed, one value less then that.", default=[], metavar=[], nargs="+")
+p.add_argument("-fossil_age_ranges", type=float, help="assign fossil occurrences to age range", default=[], nargs="*")
 # Output
 p.add_argument("-wd", type=str, help="path to working directory", default="")
 p.add_argument("-name", type=str, help="filename", default="")
@@ -79,6 +80,7 @@ def main():
                                     fixed_q=np.array(args.q_fixed),
                                     q_loguniform=args.q_loguniform,
                                     alpha_loguniform=args.alpha_loguniform,
+                                    fossil_age_ranges=args.fossil_age_ranges,
                                     seed=args.seed)
     sim_fossil = fossil_sim.run_simulation(res_bd)
 

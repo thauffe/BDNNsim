@@ -347,6 +347,13 @@ class WritePyRate():
         np.savetxt(alpha_name, sim_fossil['alpha'], delimiter='\t', fmt='%f')
 
 
+    def write_fossil_ranges(self, sim_fossil, name_file):
+        fossil_ranges = sim_fossil['fossil_ranges']
+        if fossil_ranges is not None:
+            file = "%s/%s/%s_fossil_ranges.txt" % (self.output_wd, name_file, name_file)
+            fossil_ranges.to_csv(file, header=True, sep='\t', index=False, na_rep='NA')
+
+
     def run_writter(self, sim_fossil, res_bd, num_pvr=0, write_tree=False, write_taxon_q=False):
         # Create a directory for the output
         try:
@@ -440,6 +447,7 @@ class WritePyRate():
 
         self.write_cont_trait_effects(res_bd, name_file)
 
+        self.write_fossil_ranges(sim_fossil, name_file)
 
 
         return name_file
