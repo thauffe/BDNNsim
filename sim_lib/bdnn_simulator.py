@@ -709,7 +709,8 @@ class BdnnSimulator():
     def make_fixed_bd_through_time(self, root_scaled, fixed_rtt):
         rtt = np.zeros(root_scaled, dtype = 'float')
         idx_time_vec = np.arange(root_scaled)[::-1]
-        fixed_rtt2 = fixed_rtt + 0.0
+        fixed_rtt2 = np.array(fixed_rtt).reshape(-1, 2)
+        # fixed_rtt2 = fixed_rtt + 0.0
         fixed_rtt2[:, 0] = fixed_rtt2[:, 0] * self.scale
         fixed_rtt2[:, 1] = fixed_rtt2[:, 1] / self.scale
         for i in range(len(fixed_rtt2) - 1):

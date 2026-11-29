@@ -21,6 +21,8 @@ p.add_argument("-extinct", type=int, help="minimum targeted extinct taxa", defau
 p.add_argument("-root", type=float, help="root age", default=[30.0, 30.0], metavar=[30.0, 30.0], nargs=2)
 p.add_argument("-lam", type=float, help="random range of birth rate", default=[0.1, 0.2], metavar=[0.1, 0.2], nargs=2)
 p.add_argument("-mu", type=float, help="random range of death rate", default=[0.05, 0.1], metavar=[0.05, 0.1], nargs=2)
+p.add_argument("-ltt", type=float, help="birth rate through time", default=None, nargs="*")
+p.add_argument("-mtt", type=float, help="death rate through time", default=None, nargs="*")
 p.add_argument("-K_lam", type=int, help="carrying capacity parameter for birth rate", default=None, metavar="INT")
 p.add_argument("-K_mu", type=int, help="carrying capacity parameter for death rate", default=None, metavar="INT")
 p.add_argument("-me_prob", type=float, help="probability for a mass extinction", default=0.0, metavar=0.0)
@@ -57,6 +59,8 @@ def main():
                               minEX_SP=args.extinct,
                               rangeL=args.lam,
                               rangeM=args.mu,
+                              fixed_Ltt=args.ltt,
+                              fixed_Mtt=args.mtt,
                               mass_extinction_prob=args.me_prob,
                               mass_extinction_magnitude=args.me_mag,
                               mass_extinction_times=args.me_times,
