@@ -318,7 +318,7 @@ class BdnnSimulator():
             no = np.random.uniform(0, 1)  # draw a random number
             no_extant_lineages = len(te_extant)  # the number of currently extant species
             mass_ext = False
-            if (no < me_prob and no_extant_lineages > 10) or np.isin(t_abs, me_times):  # mass extinction condition
+            if (no < me_prob and no_extant_lineages > 10) or np.any((t_abs >= me_times) & ((t_abs - 1) < me_times)): # mass extinction condition
                 mass_ext = True
                 # print("Mass extinction", t_abs / self.scale, mass_ext)
                 # increased loss of species: increased ext probability for this time bin
